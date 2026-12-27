@@ -187,12 +187,13 @@ body {
 }
 
 .sidebar-collapse-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -201,8 +202,8 @@ body {
 }
 
 .sidebar-collapse-btn:hover {
-  background: var(--bg-subtle);
-  border-color: var(--border-subtle);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--border-medium);
   color: var(--text-primary);
 }
 
