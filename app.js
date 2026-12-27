@@ -8,6 +8,7 @@
 
   const STORAGE_KEY = "nios_class12_progress_v1";
   const MODE_STORAGE_KEY = "nios_class12_last_mode";
+  const SIDEBAR_STORAGE_KEY = "nios_class12_sidebar_collapsed";
 
   // Global registry for dynamically loaded chapter data files
   window.CHAPTER_REGISTRY = window.CHAPTER_REGISTRY || {};
@@ -31,10 +32,13 @@
 
   // DOM References
   const dom = {
+    appShell: document.querySelector(".app-shell"),
     sidebar: document.getElementById("sidebar"),
     sidebarBackdrop: document.getElementById("sidebarBackdrop"),
     mobileMenuBtn: document.getElementById("mobileMenuBtn"),
     closeSidebarBtn: document.getElementById("closeSidebarBtn"),
+    collapseSidebarBtn: document.getElementById("collapseSidebarBtn"),
+    expandSidebarBtn: document.getElementById("expandSidebarBtn"),
     mobileBrandBtn: document.getElementById("mobileBrandBtn"),
     mobileSearchBtn: document.getElementById("mobileSearchBtn"),
     navOverview: document.getElementById("navOverview"),
@@ -1415,6 +1419,28 @@
     dom.closeSidebarBtn.addEventListener("click", closeMobileSidebar);
     dom.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
 
+    // Desktop collapsible sidebar (persisted in localStorage)
+    const setSidebarCollapsed = (collapsed) => {
+      if (!dom.appShell) return;
+      dom.appShell.classList.toggle("sidebar-collapsed", collapsed);
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    try {
+      if (localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1") {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    dom.collapseSidebarBtn?.addEventListener("click", () => setSidebarCollapsed(true));
+    dom.expandSidebarBtn?.addEventListener("click", () => setSidebarCollapsed(false));
+
     dom.mobileBrandBtn.addEventListener("click", () => navigate("#/overview"));
 
     dom.mobileSearchBtn.addEventListener("click", () => {
@@ -1443,6 +1469,14 @@
         const targetMode = state.chapterMode === "concept" ? "exam" : "concept";
         const btn = document.querySelector(`.segmented-btn[data-mode="${targetMode}"]`);
         if (btn) btn.click();
+      } else if (e.key === "[" && window.innerWidth > 960 && dom.appShell) {
+        const isCollapsed = dom.appShell.classList.contains("sidebar-collapsed");
+        dom.appShell.classList.toggle("sidebar-collapsed", !isCollapsed);
+        try {
+          localStorage.setItem(SIDEBAR_STORAGE_KEY, !isCollapsed ? "1" : "0");
+        } catch {
+          // Ignore storage errors
+        }
       }
     });
 
