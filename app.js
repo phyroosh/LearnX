@@ -201,8 +201,8 @@
   // KaTeX Math Rendering
   // =========================================================================
 
-  function renderMath(targetEl) {
-    if (!targetEl) return;
+  function renderMath(targetEl, attempt = 0) {
+    if (!targetEl || !targetEl.isConnected) return;
     if (typeof window.renderMathInElement === "function") {
       try {
         window.renderMathInElement(targetEl, {
@@ -218,13 +218,11 @@
       } catch (err) {
         console.warn("KaTeX render warning:", err);
       }
-    } else {
-      // Retry briefly if deferred KaTeX script is still initializing
-      setTimeout(() => {
-        if (typeof window.renderMathInElement === "function") {
-          renderMath(targetEl);
-        }
-      }, 250);
+    } else if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => renderMath(targetEl), { once: true });
+    } else if (attempt < 20) {
+      // Retry if deferred KaTeX/mhchem scripts are still downloading on a slow connection
+      setTimeout(() => renderMath(targetEl, attempt + 1), 250);
     }
   }
 
